@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spider-Man Cloud Auto — Control Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Bebas+Neue&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0a0d1e;
+      --ink-2: #111533;
+      --ink-3: #181d44;
+      --line: #2a3168;
+      --red: #e8262d;
+      --red-hot: #ff4a50;
+      --blue: #2f5cff;
+      --sky: #8fb0ff;
+      --paper: #eef1fb;
+      --mute: #9ba4cc;
+      --ok: #3ddc97;
+      --warn: #ffb020;
+      --bad: #ff6b6b;
+      --font-display: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+      --font-body: 'Barlow', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { color-scheme: dark; }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-body);
+      font-size: 15px;
+      color: var(--paper);
+      background: var(--ink);
+      padding: 40px 20px 64px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Halftone mực in truyện tranh, mờ dần từ góc phải trên */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(circle, rgba(232, 38, 45, 0.5) 1.6px, transparent 2.2px);
+      background-size: 16px 16px;
+      -webkit-mask-image: radial-gradient(ellipse 60% 50% at 100% 0%, #000 0%, transparent 70%);
+      mask-image: radial-gradient(ellipse 60% 50% at 100% 0%, #000 0%, transparent 70%);
+      opacity: 0.55;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--sky);
+      outline-offset: 3px;
+    }
+
+    .container {
+      position: relative;
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    svg.ic {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ============ HERO ============ */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: var(--ink-2);
+      border: 2px solid var(--paper);
+      border-radius: 6px;
+      padding: 36px 40px 40px;
+      box-shadow: 10px 10px 0 var(--red);
+    }
+
+    .hero-web {
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 420px;
+      height: 420px;
+      stroke: rgba(143, 176, 255, 0.28);
+      fill: none;
+      stroke-width: 1.4;
+      pointer-events: none;
+    }
+
+    .hero-top {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+
+    .badge-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--paper);
+    }
+
+    .badge-tag::before {
+      content: "";
+      width: 28px;
+      height: 4px;
+      background: var(--red);
+      border-radius: 2px;
+    }
+
+    .server-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--paper);
+      background: var(--ink);
+      border: 1px solid var(--line);
+      padding: 7px 14px;
+      border-radius: 4px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--warn);
+    }
+    .dot.online { background: var(--ok); box-shadow: 0 0 0 3px rgba(61, 220, 151, 0.2); }
+    .dot.offline { background: var(--bad); box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.2); }
+
+    h1 {
+      position: relative;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(48px, 9vw, 92px);
+      line-height: 0.95;
+      letter-spacing: 1px;
+      color: var(--paper);
+      text-shadow: 4px 4px 0 var(--red);
+      transform: skewX(-6deg);
+      transform-origin: left bottom;
+      margin-bottom: 22px;
+      max-width: 760px;
+    }
+
+    .hero-desc {
+      position: relative;
+      font-size: 16px;
+      color: var(--mute);
+      line-height: 1.65;
+      max-width: 62ch;
+      margin-bottom: 30px;
+    }
+
+    .hero-desc b { color: var(--paper); font-weight: 600; }
+
+    .actions-row {
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      font-family: var(--font-body);
+      font-size: 15px;
+      font-weight: 700;
+      border: 2px solid var(--paper);
+      border-radius: 4px;
+      padding: 11px 20px;
+      cursor: pointer;
+      color: var(--paper);
+      background: transparent;
+      text-decoration: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+
+    .btn-primary {
+      background: var(--red);
+      border-color: var(--paper);
+      box-shadow: 4px 4px 0 var(--paper);
+    }
+    .btn-primary:hover { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--paper); background: var(--red-hot); }
+    .btn-primary:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--paper); }
+
+    .btn-secondary { border-color: var(--line); background: var(--ink); }
+    .btn-secondary:hover { border-color: var(--sky); background: var(--ink-3); }
+    .btn-secondary:active { transform: translateY(1px); }
+
+    .btn-sm { font-size: 13.5px; padding: 8px 14px; border-width: 1.5px; }
+    .btn-sm.btn-primary { box-shadow: 3px 3px 0 var(--paper); }
+    .btn-sm.btn-primary:hover { box-shadow: 4px 4px 0 var(--paper); }
+
+    /* ============ PANELS ============ */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .hero { padding: 28px 22px 32px; box-shadow: 6px 6px 0 var(--red); }
+      .hero-web { width: 280px; height: 280px; opacity: 0.7; }
+    }
+
+    .panel {
+      background: var(--ink-2);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 26px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .panel-head-main { display: flex; gap: 14px; align-items: flex-start; }
+
+    .panel-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 4px;
+      background: var(--blue);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .panel-icon.red { background: var(--red); }
+
+    .panel-title { font-size: 18px; font-weight: 700; line-height: 1.25; }
+    .panel-sub { font-size: 13.5px; color: var(--mute); margin-top: 2px; line-height: 1.45; }
+
+    /* ============ MAIL & OTP ============ */
+    .mail-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+
+    .select-box {
+      flex: 1 1 220px;
+      min-width: 0;
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--paper);
+      background-color: var(--ink);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%239ba4cc' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      border: 1.5px solid var(--line);
+      border-radius: 4px;
+      padding: 9px 34px 9px 12px;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .select-box:hover { border-color: var(--sky); }
+    .select-box option { background: var(--ink-2); }
+
+    .input-group { display: flex; gap: 10px; margin-bottom: 14px; }
+
+    .field-box {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--paper);
+      background: var(--ink);
+      border: 1.5px solid var(--line);
+      border-radius: 4px;
+      padding: 10px 14px;
+    }
+    .field-box::placeholder { color: #5d6699; }
+
+    .otp-highlight {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--ink);
+      border: 1.5px solid var(--line);
+      border-left: 5px solid var(--ok);
+      border-radius: 4px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .otp-label { font-size: 13px; color: var(--mute); margin-bottom: 4px; }
+
+    .otp-code {
+      font-family: var(--font-mono);
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 6px;
+      color: var(--ok);
+      line-height: 1.1;
+    }
+
+    .log-box {
+      background: #060815;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--mute);
+      min-height: 78px;
+      max-height: 140px;
+      overflow-y: auto;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    /* ============ STEPS (đây là chuỗi bước thật nên dùng số) ============ */
+    .steps-list { display: flex; flex-direction: column; position: relative; }
+
+    .step-item {
+      position: relative;
+      display: flex;
+      gap: 16px;
+      padding-bottom: 24px;
+    }
+    .step-item:last-child { padding-bottom: 0; }
+
+    .step-item:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      left: 15px;
+      top: 34px;
+      bottom: 2px;
+      width: 2px;
+      background: var(--line);
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--red);
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: 19px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .step-text { font-size: 15px; font-weight: 600; line-height: 1.4; padding-top: 4px; }
+    .step-text small { display: block; font-size: 13.5px; font-weight: 400; color: var(--mute); margin-top: 3px; line-height: 1.5; }
+
+    /* ============ KEYS ============ */
+    .keys-summary { font-size: 13.5px; color: var(--mute); margin-top: 2px; }
+
+    .keys-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .key-card {
+      background: var(--ink);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--ok);
+      border-radius: 4px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .key-card.exhausted { border-left-color: var(--bad); }
+    .key-card.exhausted .key-name,
+    .key-card.exhausted .key-mask { opacity: 0.6; }
+    .key-card.exhausted .progress-fill { background: var(--bad); }
+
+    .key-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .key-name { font-weight: 700; font-size: 15px; }
+
+    .key-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 3px;
+      background: rgba(61, 220, 151, 0.14);
+      color: var(--ok);
+    }
+    .key-badge.full { background: rgba(255, 107, 107, 0.16); color: var(--bad); }
+
+    .key-mask {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--mute);
+      overflow-wrap: anywhere;
+    }
+
+    .progress-track { width: 100%; height: 5px; background: var(--ink-3); border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--blue); border-radius: 3px; transition: width 0.3s ease; }
+
+    .key-foot { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--mute); }
+    .key-foot b { color: var(--paper); font-weight: 600; }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HERO -->
+    <section class="hero">
+      <svg class="hero-web" viewBox="0 0 400 400" aria-hidden="true">
+        <g>
+          <line x1="400" y1="0" x2="0" y2="400" />
+          <line x1="400" y1="0" x2="80" y2="400" />
+          <line x1="400" y1="0" x2="0" y2="300" />
+          <line x1="400" y1="0" x2="190" y2="400" />
+          <line x1="400" y1="0" x2="0" y2="190" />
+          <line x1="400" y1="0" x2="310" y2="400" />
+          <line x1="400" y1="0" x2="0" y2="80" />
+          <path d="M400 70 Q330 90 310 160 Q250 160 230 230" />
+          <path d="M400 140 Q300 170 265 255 Q200 260 170 340" />
+          <path d="M400 215 Q270 250 225 345 Q150 350 110 400" />
+          <path d="M400 290 Q240 330 185 400" />
+        </g>
+      </svg>
+
+      <div class="hero-top">
+        <span class="badge-tag">Marvel's Spider-Man Remastered</span>
+        <span class="server-pill" id="server-status-pill">
+          <span class="dot" id="server-dot"></span>
+          <span id="server-status-text">Đang kiểm tra server...</span>
+        </span>
+      </div>
+
+      <h1>Spider-Man Cloud Auto Launch</h1>
+      <p class="hero-desc">
+        Tự động mở form đăng ký, tạo email <b>OTPMail</b>, nhận mã xác thực, hỗ trợ chọn quốc gia <b>Vietnam</b> &amp; giải Captcha, sau đó tìm <b>spider</b>, chọn thẻ game thứ 3 và bấm <b>Start Game</b>.
+      </p>
+      <div class="actions-row">
+        <button class="btn btn-primary" id="btn-launch-auto">
+          <svg class="ic" viewBox="0 0 24 24" style="fill: currentColor; stroke: none"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>
+          Chạy auto cloud game
+        </button>
+        <button class="btn btn-secondary" id="btn-open-proxy">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+          Mở RaccoonGame (/rg-proxy)
+        </button>
+        <button class="btn btn-secondary" id="btn-reset-flags">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>
+          Reset cờ phiên
+        </button>
+      </div>
+    </section>
+
+    <!-- MAIN GRID -->
+    <div class="grid-2">
+      <!-- TEST MAIL & OTP -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-head-main">
+            <div class="panel-icon">
+              <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+            </div>
+            <div>
+              <div class="panel-title">Test email &amp; nhận OTP</div>
+              <div class="panel-sub">Tạo thử hộp thư tạm và kiểm tra mã OTP trả về từ server</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mail-controls">
+          <select class="select-box" id="key-select">
+            <option value="">Tự động chọn Key còn lượt</option>
+          </select>
+          <button class="btn btn-primary btn-sm" id="btn-gen-mail">+ Tạo mail mới</button>
+          <button class="btn btn-secondary btn-sm" id="btn-check-otp">Kiểm tra OTP</button>
+        </div>
+
+        <div class="input-group">
+          <input type="text" class="field-box" id="email-output" readonly placeholder="Email mới tạo sẽ hiện tại đây..." />
+          <button class="btn btn-secondary btn-sm" id="btn-copy-email">Copy</button>
+        </div>
+
+        <div class="otp-highlight">
+          <div>
+            <div class="otp-label">Mã OTP nhận được</div>
+            <div class="otp-code" id="otp-value">------</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btn-copy-otp">Copy OTP</button>
+        </div>
+
+        <div class="log-box" id="mail-log">Sẵn sàng. Bấm "Tạo mail mới" để kiểm tra kết nối API OTPMail.</div>
+      </section>
+
+      <!-- QUY TRÌNH TỰ ĐỘNG -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-head-main">
+            <div class="panel-icon red">
+              <svg class="ic" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+            </div>
+            <div>
+              <div class="panel-title">Luồng tự động hóa</div>
+              <div class="panel-sub">Các bước script thực thi sau khi bấm Chạy Auto</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="steps-list">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-text">
+              Mở form đăng ký &amp; điền thông tin
+              <small>Tự tạo email OTPMail, mật khẩu mặc định và SĐT ngẫu nhiên.</small>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-text">
+              Nhận OTP &amp; chọn Vietnam
+              <small>Mở khung Captcha nếu xuất hiện và chờ 2 click chọn quốc gia.</small>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-text">
+              Tìm "spider" &amp; vào game
+              <small>Gõ tìm kiếm, chọn thẻ game thứ 3 và tự bấm Start Game.</small>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- KEY STATUS -->
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-head-main">
+          <div class="panel-icon">
+            <svg class="ic" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></svg>
+          </div>
+          <div>
+            <div class="panel-title">Trạng thái Key OTPMail</div>
+            <div class="keys-summary" id="keys-summary">Đang tải thông tin quota trong ngày...</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btn-refresh-keys">
+          <svg class="ic" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>
+          Làm mới
+        </button>
+      </div>
+
+      <div class="keys-grid" id="keys-grid"></div>
+    </section>
+  </div>
+
+  <script>
+    // Nếu mở qua Live Server (:5500) hoặc file:// thì tự trỏ API về http://localhost:3000
+    const API_BASE =
+      location.port === '3000' || (location.protocol.startsWith('http') && location.port !== '5500')
+        ? location.origin
+        : 'http://localhost:3000';
+
+    const serverDot = document.getElementById('server-dot');
+    const serverText = document.getElementById('server-status-text');
+    const keysGrid = document.getElementById('keys-grid');
+    const keysSummary = document.getElementById('keys-summary');
+    const keySelect = document.getElementById('key-select');
+    const emailOutput = document.getElementById('email-output');
+    const otpValue = document.getElementById('otp-value');
+    const mailLog = document.getElementById('mail-log');
+
+    function writeLog(msg) {
+      const time = new Date().toLocaleTimeString('vi-VN');
+      mailLog.textContent = `[${time}] ${msg}`;
+    }
+
+    async function loadKeysStatus() {
+      try {
+        const res = await fetch(`${API_BASE}/api/keys-status`);
+        const contentType = res.headers.get('content-type') || '';
+        if (!res.ok || !contentType.includes('application/json')) {
+          throw new Error(`Server không trả JSON (HTTP ${res.status})`);
+        }
+        const data = await res.json();
+
+        serverDot.className = 'dot online';
+        serverText.textContent = `Server Online (${API_BASE.replace(/^https?:\/\//, '')})`;
+
+        const keys = Array.isArray(data.keys) ? data.keys : [];
+        const totalUsed = keys.reduce((s, k) => s + (Number(k.count) || 0), 0);
+        const totalLimit = keys.reduce((s, k) => s + (Number(k.limit) || 0), 0);
+        keysSummary.textContent = `Đã dùng ${totalUsed}/${totalLimit} lượt hôm nay • Domain mặc định: ${data.defaultDomain || 'otpfree.online'}`;
+
+        const prevSelected = keySelect.value;
+        keySelect.innerHTML = '<option value="">Tự động chọn Key còn lượt</option>';
+        keys.forEach((k) => {
+          const opt = document.createElement('option');
+          opt.value = String(k.index);
+          opt.textContent = `${k.label} (${k.count}/${k.limit})${k.exhausted ? ' - Hết lượt' : ''}`;
+          keySelect.appendChild(opt);
+        });
+        if (prevSelected) keySelect.value = prevSelected;
+
+        keysGrid.innerHTML = keys
+          .map((k) => {
+            const pct = k.limit > 0 ? Math.min(100, Math.round((k.count / k.limit) * 100)) : 0;
+            return `
+              <div class="key-card ${k.exhausted ? 'exhausted' : ''}">
+                <div class="key-top">
+                  <span class="key-name">${k.label}</span>
+                  <span class="key-badge ${k.exhausted ? 'full' : ''}">${k.exhausted ? 'Hết lượt' : 'Sẵn sàng'}</span>
+                </div>
+                <div class="key-mask">${k.maskedKey}</div>
+                <div class="progress-track">
+                  <div class="progress-fill" style="width: ${pct}%"></div>
+                </div>
+                <div class="key-foot">
+                  <span>Đã tạo: <b>${k.count}/${k.limit}</b></span>
+                  <span>${pct}%</span>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      } catch (err) {
+        serverDot.className = 'dot offline';
+        serverText.textContent = 'Chưa kết nối được node server.js (port 3000)';
+        keysSummary.textContent = `Lỗi tải /api/keys-status: ${err.message}. Hãy chạy "node server.js" rồi mở http://localhost:3000/`;
+      }
+    }
+
+    document.getElementById('btn-launch-auto').addEventListener('click', () => {
+      try {
+        sessionStorage.removeItem('rg_spider_registered');
+        sessionStorage.setItem('rg_auto_spider_active', '1');
+      } catch (_) {}
+      location.href = `${API_BASE}/rg-proxy/?autoSpider=1`;
+    });
+
+    document.getElementById('btn-open-proxy').addEventListener('click', () => {
+      location.href = `${API_BASE}/rg-proxy/`;
+    });
+
+    document.getElementById('btn-reset-flags').addEventListener('click', () => {
+      try {
+        sessionStorage.removeItem('rg_auto_spider_active');
+        sessionStorage.removeItem('rg_spider_registered');
+      } catch (_) {}
+      writeLog('Đã xóa cờ phiên (rg_auto_spider_active & rg_spider_registered).');
+    });
+
+    document.getElementById('btn-gen-mail').addEventListener('click', async () => {
+      writeLog('Đang gửi yêu cầu tạo email mới...');
+      otpValue.textContent = '------';
+      try {
+        const body = keySelect.value !== '' ? { keyIndex: Number(keySelect.value) } : {};
+        const res = await fetch(`${API_BASE}/api/generate-mail`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.email) {
+          throw new Error(data.error || 'Không tạo được email');
+        }
+        emailOutput.value = data.email;
+        writeLog(`Tạo thành công bằng ${data.keyLabel} (${data.count || '?'}/${data.limit || 50}): ${data.email}`);
+        loadKeysStatus();
+      } catch (err) {
+        writeLog(`Lỗi tạo mail: ${err.message}`);
+      }
+    });
+
+    document.getElementById('btn-check-otp').addEventListener('click', async () => {
+      const email = emailOutput.value.trim();
+      if (!email) {
+        writeLog('Chưa có địa chỉ email. Hãy bấm "Tạo mail mới" trước.');
+        return;
+      }
+      writeLog(`Đang kiểm tra hộp thư ${email} (chờ tối đa 10s)...`);
+      try {
+        const res = await fetch(`${API_BASE}/api/check-inbox/${encodeURIComponent(email)}?wait=10`);
+        const data = await res.json();
+        if (data.otp) {
+          otpValue.textContent = data.otp;
+          writeLog(`Nhận được OTP: ${data.otp}`);
+        } else if (data.pending) {
+          writeLog('Chưa có thư mới (pending). Hãy thử kiểm tra lại sau vài giây.');
+        } else {
+          writeLog(data.error || 'Chưa có mã OTP.');
+        }
+      } catch (err) {
+        writeLog(`Lỗi đọc OTP: ${err.message}`);
+      }
+    });
+
+    document.getElementById('btn-copy-email').addEventListener('click', async () => {
+      if (!emailOutput.value) return;
+      await navigator.clipboard.writeText(emailOutput.value);
+      writeLog(`Đã copy email: ${emailOutput.value}`);
+    });
+
+    document.getElementById('btn-copy-otp').addEventListener('click', async () => {
+      const code = otpValue.textContent.trim();
+      if (!code || code === '------') return;
+      await navigator.clipboard.writeText(code);
+      writeLog(`Đã copy OTP: ${code}`);
+    });
+
+    document.getElementById('btn-refresh-keys').addEventListener('click', loadKeysStatus);
+
+    loadKeysStatus();
+  </script>
+</body>
+</html>
